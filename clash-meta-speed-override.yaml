@@ -1,0 +1,177 @@
+# Clash Meta / Mihomo 提速与大带宽覆写模板（不含任何节点密码与订阅链接）
+# 适用于 OpenClash（覆写/自定义策略组与规则）及支持覆写的 Mihomo 客户端
+
+ipv6: false
+unified-delay: true
+tcp-concurrent: true
+
+dns:
+  enable: true
+  listen: ':53'
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: blacklist
+  prefer-h3: false
+  respect-rules: true
+  use-hosts: false
+  use-system-hosts: false
+  ipv6: false
+  fake-ip-filter:
+    - '*.lan'
+    - '*.local'
+    - '*.arpa'
+    - 'time.*.com'
+    - 'ntp.*.com'
+    - '+.market.xiaomi.com'
+    - 'localhost.ptlogin2.qq.com'
+    - '*.msftncsi.com'
+    - 'www.msftconnecttest.com'
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - 'https://doh.pub/dns-query'
+    - 'https://dns.alidns.com/dns-query'
+  direct-nameserver:
+    - 'https://doh.pub/dns-query'
+    - 'https://dns.alidns.com/dns-query'
+    - 223.5.5.5
+    - 119.29.29.29
+  direct-nameserver-follow-policy: true
+  proxy-server-nameserver:
+    - 'https://doh.pub/dns-query'
+    - 'https://dns.alidns.com/dns-query'
+    - 'tls://223.5.5.5'
+  fallback:
+    - 'https://1.1.1.1/dns-query'
+    - 'https://8.8.8.8/dns-query'
+    - 'https://dns.google/dns-query'
+  fallback-filter:
+    geoip: true
+    geoip-code: CN
+    ipcidr:
+      - 240.0.0.0/4
+      - 0.0.0.0/32
+    domain:
+      - '+.google.com'
+      - '+.facebook.com'
+      - '+.youtube.com'
+      - '+.twitter.com'
+      - '+.github.com'
+      - '+.openai.com'
+      - '+.chatgpt.com'
+      - '+.anthropic.com'
+      - '+.claude.ai'
+
+proxy-groups:
+  - name: 主代理
+    type: select
+    proxies:
+      - 极速自动
+      - 带宽负载均衡
+      - Hysteria2高速
+      - 港台低延迟
+      - 日新高速
+      - AI专用
+      - DIRECT
+
+  - name: 极速自动
+    type: url-test
+    url: 'http://www.gstatic.com/generate_204'
+    interval: 300
+    tolerance: 80
+    include-all: true
+    filter: '(?i)(香港|台湾|新加坡|日本)'
+    exclude-filter: '(?i)(套餐|剩余|重置|到期|官网|法国|韩国|马来)'
+
+  - name: 带宽负载均衡
+    type: load-balance
+    strategy: consistent-hashing
+    url: 'http://www.gstatic.com/generate_204'
+    interval: 300
+    include-all: true
+    filter: '(?i)(香港|台湾|新加坡|日本)'
+    exclude-filter: '(?i)(套餐|剩余|重置|到期|官网|法国|韩国|马来)'
+
+  - name: Hysteria2高速
+    type: url-test
+    url: 'http://www.gstatic.com/generate_204'
+    interval: 300
+    tolerance: 80
+    include-all: true
+    filter: '(?i)(aw[0-9]|hy2)'
+    exclude-filter: '(?i)(套餐|剩余|重置|到期|官网|美国)'
+
+  - name: 港台低延迟
+    type: url-test
+    url: 'http://www.gstatic.com/generate_204'
+    interval: 300
+    tolerance: 60
+    include-all: true
+    filter: '(?i)(香港|台湾)'
+    exclude-filter: '(?i)(套餐|剩余|重置|到期|官网)'
+
+  - name: 日新高速
+    type: url-test
+    url: 'http://www.gstatic.com/generate_204'
+    interval: 300
+    tolerance: 80
+    include-all: true
+    filter: '(?i)(日本|新加坡)'
+    exclude-filter: '(?i)(套餐|剩余|重置|到期|官网)'
+
+  - name: AI专用
+    type: url-test
+    url: 'http://www.gstatic.com/generate_204'
+    interval: 300
+    tolerance: 100
+    include-all: true
+    filter: '(?i)(新加坡|日本|美国|台湾)'
+    exclude-filter: '(?i)(套餐|剩余|重置|到期|官网|香港)'
+
+  - name: 国内直连
+    type: select
+    proxies:
+      - DIRECT
+      - 主代理
+
+rule-providers:
+  Local-IP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: 'https://cdn.jsdmirror.com/gh/HosheaPDNX/rule-set@V2.0.0/mihomo/Local/Local-IP.mrs'
+    path: ./ruleset/Local-IP.mrs
+    proxy: DIRECT
+    interval: 86400
+  China-Site:
+    type: http
+    behavior: domain
+    format: mrs
+    url: 'https://cdn.jsdmirror.com/gh/HosheaPDNX/rule-set@V2.0.0/mihomo/China/China-Site.mrs'
+    path: ./ruleset/China-Site.mrs
+    proxy: DIRECT
+    interval: 86400
+  China-IP:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: 'https://cdn.jsdmirror.com/gh/HosheaPDNX/rule-set@V2.0.0/mihomo/China/China-IP.mrs'
+    path: ./ruleset/China-IP.mrs
+    proxy: DIRECT
+    interval: 86400
+
+rules:
+  - 'DOMAIN,sub.yfsbbb.net,DIRECT'
+  - 'DOMAIN-SUFFIX,openai.com,AI专用'
+  - 'DOMAIN-SUFFIX,chatgpt.com,AI专用'
+  - 'DOMAIN-SUFFIX,oaistatic.com,AI专用'
+  - 'DOMAIN-SUFFIX,oaiusercontent.com,AI专用'
+  - 'DOMAIN-SUFFIX,anthropic.com,AI专用'
+  - 'DOMAIN-SUFFIX,claude.ai,AI专用'
+  - 'DOMAIN-SUFFIX,gemini.google.com,AI专用'
+  - 'DOMAIN-SUFFIX,generativelanguage.googleapis.com,AI专用'
+  - 'RULE-SET,Local-IP,国内直连,no-resolve'
+  - 'RULE-SET,China-Site,国内直连'
+  - 'RULE-SET,China-IP,国内直连'
+  - 'MATCH,主代理'
